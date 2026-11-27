@@ -1,0 +1,40 @@
+# Override TEMPORÁRIO para a carga GeoNames allCountries (milhões de localidades).
+# Eleva memória/CPU/WAL do PostGIS e do ETL. Use como 3º -f e recrie o PostGIS (o volume de dados é preservado):
+#
+#   docker compose --env-file .env.fsw -f docker-compose.fsw.yml \
+#       -f etl_msfederacao/docker-compose.etl-msfederacao.yml \
+#       -f etl_msfederacao/docker-compose.etl-msfederacao.allcountries.yml up -d postgis-rds-msfederacao
+#
+# Depois da carga, volte à configuração enxuta recriando o serviço sem este arquivo:
+#   docker compose --env-file .env.fsw -f docker-compose.fsw.yml up -d postgis-rds-msfederacao
+#
+# Requisitos de host (ordem de grandeza): ~2,5 GB de RAM livres p/ PostGIS+ETL (picos maiores em países grandes),
+# ~10-15 GB de disco p/ dados+índices+WAL e ~5 GB p/ o volume de cache do ETL.
+services:
+  postgis-rds-msfederacao:
+    shm_size: 512mb
+    command: >
+      postgres
+      -c shared_buffers=384MB
+      -c max_connections=20
+      -c work_mem=16MB
+      -c maintenance_work_mem=256MB
+      -c effective_cache_size=1GB
+      -c max_wal_size=4GB
+      -c checkpoint_timeout=30min
+      -c wal_compression=on
+    deploy:
+      resources:
+        limits:
+          cpus: '1.5'
+          memory: 2G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  etl-cidades:
+    deploy:
+      resources:
+        limits:
+          cpus: '1.5'
+          memory: 4G

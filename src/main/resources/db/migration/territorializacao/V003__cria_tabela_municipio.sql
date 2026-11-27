@@ -1,46 +1,43 @@
---
--- Estrutura da tabela "db_msterritorializacao.tb_municipio"
---
+-- territorializacao.tb_municipio definição
+-- Drop table
+-- DROP TABLE territorializacao.tb_municipio;
 
-CREATE TABLE db_msterritorializacao.tb_municipio (
-	id uuid DEFAULT uuidv7() NOT NULL,
-	id_estado uuid NOT NULL,
-	codigo_municipio_ibge int4 NOT NULL,
-	nome_municipio_ibge text NOT NULL,
-	codigo_estado_ibge int2 NOT NULL,
-	codigo_microrregiao_ibge int4 NULL,
-	nome_microrregiao_ibge text NULL,
-	codigo_mesorregiao_ibge int4 NULL,
-	nome_mesorregiao_ibge text NULL,
-	codigo_regiao_imediata_ibge int4 NULL,
-	nome_regiao_imediata_ibge text NULL,
-	codigo_regiao_intermediaria_ibge int4 NULL,
-	nome_regiao_intermediaria_ibge text NULL,
-	geometria_municipio public.geometry(multipolygon, 4326) NULL,
-	origem_geometria_municipio text NULL,
-	data_carga_pipeline_etl_municipio timestamptz DEFAULT now() NOT NULL,
-	 /* Keys */
-	CONSTRAINT ck_tb_municipio_codigo_estado_ibge CHECK (((codigo_municipio_ibge / 100000) = codigo_estado_ibge)),
-	CONSTRAINT tb_municipio_co_municipio_not_null NOT NULL codigo_municipio_ibge,
-	CONSTRAINT tb_municipio_co_uf_not_null NOT NULL codigo_estado_ibge,
-	CONSTRAINT tb_municipio_dt_carga_not_null NOT NULL data_carga_pipeline_etl_municipio,
-	CONSTRAINT tb_municipio_id_estado_not_null NOT NULL id_estado,
-	CONSTRAINT tb_municipio_id_not_null NOT NULL id,
-	CONSTRAINT tb_municipio_no_municipio_not_null NOT NULL nome_municipio_ibge,
-	CONSTRAINT tb_municipio_pkey PRIMARY KEY (id),
-	CONSTRAINT uq_tb_municipio_codigo_municipio_ibge UNIQUE (codigo_municipio_ibge),
-	CONSTRAINT fk_tb_municipio_tb_estado FOREIGN KEY (id_estado) REFERENCES db_msterritorializacao.tb_estado(id) ON DELETE RESTRICT ON UPDATE CASCADE
+create table territorializacao.tb_municipio (
+	id uuid default uuidv7() not null,
+	id_estado uuid not null,
+	codigo_municipio_ibge int4 not null,
+	nome_municipio_ibge text not null,
+	codigo_estado_ibge int2 not null,
+	codigo_microrregiao_ibge int4 null,
+	nome_microrregiao_ibge text null,
+	codigo_mesorregiao_ibge int4 null,
+	nome_mesorregiao_ibge text null,
+	codigo_regiao_imediata_ibge int4 null,
+	nome_regiao_imediata_ibge text null,
+	codigo_regiao_intermediaria_ibge int4 null,
+	nome_regiao_intermediaria_ibge text null,
+	geometria_municipio territorializacao.geometry(multipolygon,4326) null,
+	origem_geometria_municipio text null,
+	data_carga_pipeline_etl_municipio timestamptz default now() not null,
+	/*keys*/
+	constraint ck_tb_municipio_codigo_estado_ibge check (((codigo_municipio_ibge / 100000) = codigo_estado_ibge)),
+	constraint tb_municipio_co_municipio_not_null not null codigo_municipio_ibge,
+	constraint tb_municipio_co_uf_not_null not null codigo_estado_ibge,
+	constraint tb_municipio_dt_carga_not_null not null data_carga_pipeline_etl_municipio,
+	constraint tb_municipio_id_estado_not_null not null id_estado,
+	constraint tb_municipio_id_not_null not null id,
+	constraint tb_municipio_no_municipio_not_null not null nome_municipio_ibge,
+	constraint tb_municipio_pkey primary key (id),
+	constraint uq_tb_municipio_codigo_municipio_ibge unique (codigo_municipio_ibge),
+	constraint fk_tb_municipio_tb_estado foreign key (id_estado) references territorializacao.tb_estado(id) on
+delete
+    restrict on
+    update
+        cascade
 );
 
-COMMENT ON TABLE db_msterritorializacao.tb_municipio
-  IS 'Municípios do Brasil';
+/*indexes*/
 
-
---
--- Criando INDEX da tabela
--- 
-
-CREATE INDEX ix_tb_municipio_codigo_estado_ibge ON db_msterritorializacao.tb_municipio USING btree (codigo_estado_ibge);
-CREATE INDEX ix_tb_municipio_geometria_municipio ON db_msterritorializacao.tb_municipio USING gist (geometria_municipio);
-CREATE INDEX ix_tb_municipio_id_estado ON db_msterritorializacao.tb_municipio USING btree (id_estado);
-
+create index ix_tb_municipio_codigo_estado_ibge on territorializacao.tb_municipio using btree (codigo_estado_ibge);
+create index ix_tb_municipio_geometria_municipio on territorializacao.tb_municipio using gist (geometria_municipio);
+create index ix_tb_municipio_id_estado on territorializacao.tb_municipio using btree (id_estado);

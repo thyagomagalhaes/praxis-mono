@@ -1,0 +1,58 @@
+# Compose dos ETLs do db_msfederacao (países, estados, cidades).
+# Este arquivo fica em etl_msfederacao/, ao lado do qual está o docker-compose.fsw.yml (um nível acima).
+# Execute a partir do diretório que contém o docker-compose.fsw.yml e o .env.fsw:
+#
+#   docker compose --env-file .env.fsw -f docker-compose.fsw.yml \
+#       -f etl_msfederacao/docker-compose.etl-msfederacao.yml --profile etl run --rm etl-paises all
+#
+# Variáveis lidas do .env.fsw:
+#   POSTGRES_PASSWORD, POSTGRES_USER, POSTGRES_MSFEDERACAO_DB, TZ   (já usadas pelo stack)
+#   RESTCOUNTRIES_API_KEY   obrigatória (REST Countries v5; chave gratuita em restcountries.com)
+#   CSC_API_KEY             opcional (CountryStateCity)
+#   SIMPLIFY_TOL            opcional (padrão 0.0005 graus)
+# Os caminhos relativos (build: ./etl_msfederacao) são resolvidos a partir do diretório do primeiro -f.
+# Serviços: etl-paises | etl-estados | etl-cidades  (executar nesta ordem)
+x-etl-base: &etl-base
+  build: ./etl_msfederacao
+  profiles: ["etl"]                        # só sobe sob demanda
+  depends_on:
+    postgis-rds-msfederacao:
+      condition: service_healthy
+  environment:
+    TZ: ${TZ:-America/Recife}
+    PGHOST: postgis-rds-msfederacao        # rede interna: porta 5432
+    PGPORT: "5432"
+    PGDATABASE: ${POSTGRES_MSFEDERACAO_DB:-db_msfederacao}
+    PGUSER: ${POSTGRES_USER:-postgres}
+    PGPASSWORD: ${POSTGRES_PASSWORD}
+    CSC_API_KEY: ${CSC_API_KEY:-}
+    RESTCOUNTRIES_API_KEY: ${RESTCOUNTRIES_API_KEY:-}   # obrigatório (REST Countries v5)
+    SIMPLIFY_TOL: ${SIMPLIFY_TOL:-0.0005}  # graus; 0 = sem simplificação
+    ETL_CACHE_DIR: /work/cache
+  volumes:
+    - etl_msfederacao_cache:/work/cache
+  networks:
+    - suasflux-prem-fsw
+  deploy:
+    resources:
+      limits:
+        cpus: '1.0'
+        memory: 2G
+
+services:
+  etl-paises:
+    <<: *etl-base
+    container_name: etl-paises-msfederacao-suasflux-prem-fsw
+
+  etl-estados:
+    <<: *etl-base
+    container_name: etl-estados-msfederacao-suasflux-prem-fsw
+    entrypoint: ["python3", "/app/etl_estados.py"]
+
+  etl-cidades:
+    <<: *etl-base
+    container_name: etl-cidades-msfederacao-suasflux-prem-fsw
+    entrypoint: ["python3", "/app/etl_cidades.py"]
+
+volumes:
+  etl_msfederacao_cache:

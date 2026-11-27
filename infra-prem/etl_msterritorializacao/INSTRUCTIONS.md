@@ -23,18 +23,18 @@ cd infra-prem
 1. País:
 
 ```
-docker compose --env-file .env.fsw -f docker-compose.fsw.yml -f docker-compose.etl-msterritorializacao.yml --profile etl run --rm --no-deps --build etl-pais
+docker compose --env-file .env.fsw -f docker-compose.fsw.yml -f etl_msterritorializacao/docker-compose.etl-msterritorializacao.yml --profile etl run --rm --no-deps --build etl-pais
 ```
 2. Estado:  
 
 ```
-docker compose --env-file .env.fsw -f docker-compose.fsw.yml -f docker-compose.etl-msterritorializacao.yml   --profile etl run --rm --no-deps --build etl-estado
+docker compose --env-file .env.fsw -f docker-compose.fsw.yml -f etl_msterritorializacao/docker-compose.etl-msterritorializacao.yml   --profile etl run --rm --no-deps --build etl-estado
 ```
 
 3. Município:
 
 ```
-docker compose --env-file .env.fsw -f docker-compose.fsw.yml -f docker-compose.etl-msterritorializacao.yml   --profile etl run --rm --no-deps --build etl-municipio
+docker compose --env-file .env.fsw -f docker-compose.fsw.yml -f etl_msterritorializacao/docker-compose.etl-msterritorializacao.yml   --profile etl run --rm --no-deps --build etl-municipio
 ```
 
 4. Bairro:
